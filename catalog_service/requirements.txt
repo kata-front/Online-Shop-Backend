@@ -1,5 +1,6 @@
 fastapi
+pydantic
+pydantic-settings
 sqlalchemy[asyncio]
 asyncpg
-pydantic-settings
 uvicorn

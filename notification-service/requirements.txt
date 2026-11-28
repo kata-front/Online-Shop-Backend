@@ -1,7 +1,8 @@
 aio-pika
 fastapi
+pydantic
+pydantic-settings
 httpx
 sqlalchemy[asyncio]
 asyncpg
-pydantic-settings
 uvicorn

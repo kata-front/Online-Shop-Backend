@@ -1,0 +1,8 @@
+
+email-validator
+fastapi
+pydantic
+pydantic-settings
+httpx
+PyJWT[crypto]
+uvicorn

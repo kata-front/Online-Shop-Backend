@@ -57,6 +57,20 @@ services:
             timeout: 5s
             retries: 5
 
+    auth-db:
+        image: postgres:16-alpine
+        environment:
+            POSTGRES_USER: auth
+            POSTGRES_PASSWORD: auth
+            POSTGRES_DB: auth
+        ports:
+            - '5436:5432'
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U auth -d auth"]
+            interval: 5s
+            timeout: 5s
+            retries: 5
+
     rabbitmq:
         image: rabbitmq:3-management
         container_name: rabbitmq
@@ -120,3 +134,37 @@ services:
                 condition : service_healthy
             rabbitmq:
                 condition : service_healthy
+
+    auth-service:
+        build: ./auth-service
+        environment:
+            DB_URL: postgresql+asyncpg://auth:auth@auth-db:5432/auth
+            JWT_SECRET: 4387f2io2yr8we7fgtoi
+        ports:
+          - '8005:8000'
+        depends_on:
+            auth-db:
+                condition : service_healthy
+
+    api-gateway:
+        build: ./api-gateway
+        environment:
+            CATALOG_SERVICE_URL: http://catalog-service:8000
+            ORDER_SERVICE_URL: http://order-service:8000
+            PAYMENT_SERVICE_URL: http://payment-service:8000
+            NOTIFS_SERVICE_URL: http://notifs-service:8000
+            AUTH_SERVICE_URL: http://auth-service:8000
+            JWT_SECRET: 4387f2io2yr8we7fgtoi
+        ports:
+          - '8000:8000'
+        depends_on:
+            catalog-service:
+                condition : service_started
+            order-service:
+                condition : service_started
+            payment-service:
+                condition : service_started
+            notifs-service:
+                condition : service_started
+            auth-service:
+                condition : service_started
