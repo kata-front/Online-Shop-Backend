@@ -6,8 +6,8 @@ from .config import settings
 from .clients.order_client import OrderClient
 from .service import PaymentService
 
-def get_order_client(base_url: str = settings.order_base_uri):
-    return OrderClient(base_url)
+def get_order_client():
+    return OrderClient(settings.order_base_uri)
 
 def get_payment_service(
     db: AsyncSession = Depends(get_db),

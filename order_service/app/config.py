@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     catalog_url: str = "http://catalog-service:8000"
     payment_url: str = "http://payment-service:8000"
 
-    rebbitmq_url: str = "amqp://guest:guest@rabbitmq:5672"
+    rabbitmq_url: str = "amqp://guest:guest@rabbitmq:5672"
     payment_succeeded_routimg_key: str = 'payment.succeeded'
     payment_queue_name: str = 'orders.payments.results'
     payment_exchange_name: str = 'payment.events'

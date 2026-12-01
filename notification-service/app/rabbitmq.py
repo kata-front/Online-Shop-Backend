@@ -1,4 +1,5 @@
 import json
+from uuid import UUID
 
 import aio_pika
 from aio_pika.abc import AbstractConnection, AbstractIncomingMessage
@@ -15,8 +16,8 @@ async def handle_payment_events(message: AbstractIncomingMessage):
         event = json.loads(message.body.decode('utf-8'))
         async with SessionLocal() as session:
             new_notif = NotifORM(
-                order_id=event['order_id'],
-                user_id=event['user_id']
+                order_id=UUID(event['order_id']),
+                user_id=UUID(event['user_id'])
             )
             session.add(new_notif)
             await session.commit()

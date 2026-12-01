@@ -17,7 +17,7 @@ async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-    connection = await connect_rabbitmq(settings.rebbitmq_url)
+    connection = await connect_rabbitmq(settings.rabbitmq_url)
     await start_payments_consume(connection)
 
     yield

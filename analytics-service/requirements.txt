@@ -1,0 +1,10 @@
+aio-pika
+aiokafka
+fastapi
+pydantic
+pydantic-settings
+httpx
+sqlalchemy[asyncio]
+asyncpg
+uvicorn
+pymongo

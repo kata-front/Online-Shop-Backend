@@ -3,10 +3,13 @@ from uuid import UUID, uuid4
 
 from aio_pika.abc import AbstractExchange
 
+from aiokafka import AIOKafkaProducer
 from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from .events import build_payment_succeeded_event
+from .kafka import publish_kafka_event
 from .config import settings
 from .rabbitmq import publish_json
 from .clients.order_client import OrderClient
@@ -61,19 +64,21 @@ class PaymentService:
         order_id: str,
         user_id: str,
         amount: str,
-        exchange: AbstractExchange
+        exchange: AbstractExchange,
+        kafka_producer: AIOKafkaProducer
     ):
         await asyncio.sleep(4)
 
-        payment.status = 'suceeded'
+        payment.status = 'succeeded'
         await self.db.commit()
 
-        event = {
-            'event_id': str(uuid4()),
-            'order_id': order_id,
-            'status': 'succeeded',
-            'amount': amount,
-            'user_id': user_id
-        }
+        event = build_payment_succeeded_event(
+            payment_id=str(payment.id),
+            order_id=order_id,
+            user_id=user_id,
+            amount=amount
+        )
 
         await publish_json(exchange, settings.payment_succeeded_routimg_key, event)
+        
+        await publish_kafka_event(kafka_producer, settings.kafka_analytics_payment_topic, event)

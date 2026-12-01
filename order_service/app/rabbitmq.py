@@ -1,4 +1,5 @@
 import json
+from uuid import UUID
 
 import aio_pika
 from aio_pika.abc import  AbstractConnection, AbstractExchange, AbstractIncomingMessage, AbstractRobustConnection
@@ -14,7 +15,7 @@ async def handle_payment_events(message: AbstractIncomingMessage):
     async with message.process():
         event = json.loads(message.body.decode('utf-8'))
         async with SessionLocal() as session:
-            order = await session.get(OrderORM, event['order_id']) 
+            order = await session.get(OrderORM, UUID(event['order_id'])) 
 
             if order is not None:
                 order.status = 'paid'

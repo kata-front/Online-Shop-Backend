@@ -10,19 +10,27 @@ from .dependecies import get_payment_service
 from .database import engine
 from .models import Base
 from .config import settings
+from .kafka import create_kafka_producer
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
-    connection = await connect_rabbitmq(settings.rebbitmq_url)
+    connection = await connect_rabbitmq(settings.rabbitmq_url)
     channel = await connection.channel()
     app.state.payment_exchange = await declare_payment_exchange(channel, settings.payment_exchange_name)
 
-    yield
+    kafka_producer = create_kafka_producer()
+    await kafka_producer.start()
+    app.state.kafka_producer = kafka_producer
 
-    await engine.dispose()
+    try:
+        yield
+    finally:
+        await engine.dispose()
+        await connection.close()
+        await kafka_producer.stop()
 
 app = FastAPI(lifespan=lifespan)
 
@@ -52,7 +60,8 @@ async def create_payment(
         str(payload.order_id),
         str(payload.user_id),
         str(payload.amount),
-        request.app.state.payment_exchange
+        request.app.state.payment_exchange,
+        request.app.state.kafka_producer
     )
 
     return PaymentReadSchema.model_validate(payment)

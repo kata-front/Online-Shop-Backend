@@ -16,7 +16,7 @@ async def request_service(
     url: str,
     json_body: Any | None = None,
     headers: dict | None = None,
-):
+) -> Any | None:
     async with httpx.AsyncClient(timeout=30.0) as client:
         try:
             response = await client.request(
